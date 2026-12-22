@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جوائز صنّاع المحتوى الرقمي — صوّت الآن</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0612;--panel:#3a0c1c;--line:#5a2336;--ink:#f8efde;--mute:#c7a9a6;--maroon:#8a1538;--gold:#d9b26f;--gold2:#f6e3b4;--ok:#3ddc97;--bad:#ff7a86}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:"Cairo",system-ui,sans-serif;color:var(--ink);line-height:1.7;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 6l8 14 16-3-3 16 14 7-14 8 3 16-16-3-8 14-8-14-16 3 3-16-14-8 14-7-3-16 16 3z' fill='none' stroke='%23d9b26f' stroke-opacity='.07'/%3E%3C/svg%3E");}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding:0 20px}
+.gold{background:linear-gradient(120deg,var(--gold2),var(--gold) 60%,#b88a3e);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:sticky;top:0;z-index:10;background:rgba(42,6,18,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:66px}
+.logo{font-weight:900;font-size:1.2rem;display:flex;gap:10px;align-items:center}
+.logo svg{width:26px;height:26px}
+.cta{background:linear-gradient(120deg,var(--gold2),var(--gold));color:#3a0c1c;font-weight:800;padding:9px 22px;border-radius:99px;text-decoration:none}
+.hero{text-align:center;padding:88px 0 52px;background:radial-gradient(ellipse 70% 70% at 50% 0%,rgba(138,21,56,.55),transparent 70%)}
+.eyebrow{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:3px 16px;border-radius:99px;font-size:.85rem;font-weight:600;margin-bottom:18px}
+.hero h1{font-size:clamp(2.5rem,8vw,5.2rem);font-weight:900;line-height:1.15}
+.hero p{color:var(--mute);max-width:560px;margin:18px auto 30px;font-size:1.1rem}
+.timer{display:inline-flex;gap:10px;direction:ltr}
+.timer div{border:1px solid var(--line);background:rgba(58,12,28,.8);border-radius:14px;padding:10px 0;width:78px}
+.timer b{display:block;font-size:1.9rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--gold2)}
+.timer small{color:var(--mute);font-size:.75rem}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:30px 0 10px;scrollbar-width:none}
+.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);padding:9px 20px;border-radius:99px;cursor:pointer;font-weight:600;transition:.2s}
+.tab[aria-selected=true]{background:linear-gradient(120deg,var(--gold2),var(--gold));color:#3a0c1c;border-color:var(--gold)}
+.bar-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0 22px}
+.bar-top h2{font-size:1.6rem;font-weight:800}
+.hint{color:var(--mute);font-size:.92rem}
+.empty{color:var(--mute);text-align:center;padding:60px 0;grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding-bottom:72px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;position:relative;transition:.2s}
+.card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.card.mine{border:2px solid var(--ok)}
+.rank{position:absolute;top:14px;right:16px;font-weight:900;color:var(--gold)}
+.avatar{width:104px;height:104px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:2.4rem;font-weight:900;color:#3a0c1c;border:3px solid var(--gold);object-fit:cover;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.card h3{text-align:center;font-weight:800;font-size:1.15rem}
+.tag{text-align:center;color:var(--mute);font-size:.85rem;margin-top:-10px}
+.meter{height:7px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maroon),var(--gold));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.nums{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute)}
+.nums b{color:var(--ink)}
+.vote{border:0;border-radius:12px;padding:11px;font-weight:800;cursor:pointer;background:var(--maroon);color:#fff;transition:.2s}
+.vote:hover:not(:disabled){background:var(--gold);color:#3a0c1c}
+.vote:disabled{cursor:not-allowed;opacity:.5}
+.card.mine .vote{background:var(--ok);color:#04271a;opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;z-index:30;padding:20px}
+.modal.open{display:grid}
+.box{background:var(--panel);border:1px solid var(--gold);border-radius:22px;padding:28px;max-width:420px;width:100%}
+.box h3{font-size:1.4rem;font-weight:800;margin-bottom:4px}
+.box p{color:var(--mute);font-size:.93rem;margin-bottom:16px}
+.box input{width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);margin-bottom:6px;direction:ltr;text-align:left}
+.err{color:var(--bad);font-size:.85rem;min-height:1.4em;margin-bottom:8px}
+.acts{display:flex;gap:10px}
+.acts button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.acts .go{background:linear-gradient(120deg,var(--gold2),var(--gold));color:#3a0c1c;border-color:var(--gold);font-weight:800}
+.acts button:disabled{opacity:.6;cursor:wait}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--gold2);color:#3a0c1c;padding:12px 26px;border-radius:99px;font-weight:700;transition:.35s;z-index:40}
+.toast.show{transform:translate(-50%,0)}
+footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--mute);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="#d9b26f"><path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><span class="gold">جوائز الصنّاع</span></div>
+  <a class="cta" href="#vote">صوّت الآن</a>
+</div></nav>
+<header class="hero wrap">
+  <span class="eyebrow">اختيار الجمهور</span>
+  <h1>جوائز <span class="gold">صنّاع المحتوى</span> الرقمي</h1>
+  <p>احتفاءٌ بأبرز المواهب العربية. اختر المفضّل لديك في كل فئة، ولكل شخص صوت واحد في كل فئة.</p>
+  <div class="timer"><div><b id="d">00</b><small>يوم</small></div><div><b id="h">00</b><small>ساعة</small></div><div><b id="m">00</b><small>دقيقة</small></div><div><b id="s">00</b><small>ثانية</small></div></div>
+</header>
+<main class="wrap" id="vote">
+  <div class="tabs" id="tabs" role="tablist" aria-label="فئات الجوائز"></div>
+  <div class="bar-top"><h2 id="title"></h2><span class="hint" id="hint"></span></div>
+  <section class="grid" id="grid" aria-live="polite"></section>
+</main>
+<footer>© 2027 جوائز صنّاع المحتوى الرقمي. جميع الحقوق محفوظة.</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <h3 id="mt">تأكيد التصويت</h3>
+    <p id="mp"></p>
+    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="البريد الإلكتروني">
+    <div class="err" id="err" role="alert"></div>
+    <div class="acts"><button id="cancel">إلغاء</button><button class="go" id="confirm">تأكيد صوتي</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ls = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n.toLocaleString("ar-EG");
+let cats=[], cands=[], endDate=null, active=null, pending=null, failed=false;
+let mine = ls.get("my_votes3", {});
+let deviceId = ls.get("device_id", null);
+if(!deviceId){ deviceId=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); ls.set("device_id",deviceId); }
+
+async function load(bust){
+  try{
+    const r = await fetch("/api/data"+(bust?"?t="+Date.now():""));
+    const d = await r.json();
+    cats=d.categories; cands=d.candidates; endDate=d.endDate?new Date(d.endDate):null; failed=false;
+    if(!cats.find(c=>c.id===active)) active = cats[0]?cats[0].id:null;
+  }catch(e){ failed=true; }
+}
+function renderTabs(){
+  $("tabs").innerHTML = cats.map(c=>`<button class="tab" role="tab" aria-selected="${c.id===active}" data-c="${c.id}">${esc(c.name)}</button>`).join("");
+}
+function render(){
+  const cat = cats.find(c=>c.id===active);
+  if(!cat){ $("title").textContent=""; $("hint").textContent="";
+    $("grid").innerHTML=`<p class="empty">${failed?"تعذّر تحميل البيانات. أعد المحاولة لاحقاً.":"ستُعلن الفئات والمرشحون قريباً."}</p>`; return; }
+  const list = cands.filter(c=>c.catId===active).sort((a,b)=>b.total-a.total);
+  const total = list.reduce((a,c)=>a+c.total,0), ended = endDate && new Date()>endDate, voted = mine[active];
+  $("title").textContent = cat.name;
+  $("hint").textContent = `${fmt(total)} صوت`+(voted?" — تم تسجيل صوتك في هذه الفئة":"");
+  $("grid").innerHTML = list.map((c,i)=>{
+    const pct = total? c.total/total*100:0, me = voted===c.id;
+    const label = me?"✓ صوتك":voted?"تم التصويت":ended?"انتهى التصويت":"صوّت";
+    const av = c.photo?`<img class="avatar" src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy">`:`<div class="avatar">${esc(c.name[0]||"?")}</div>`;
+    return `<article class="card ${me?"mine":""}">${total?`<span class="rank">#${i+1}</span>`:""}${av}
+      <h3>${esc(c.name)}</h3><p class="tag">${esc(c.tag||"")}</p>
+      <div><div class="meter"><i data-w="${pct.toFixed(1)}"></i></div>
+      <div class="nums"><b>${pct.toFixed(1)}%</b><span>${fmt(c.total)} صوت</span></div></div>
+      <button class="vote" data-id="${c.id}" ${(voted||ended)?"disabled":""}>${label}</button></article>`}).join("")
+    ||`<p class="empty">لا يوجد مرشحون في هذه الفئة بعد.</p>`;
+  requestAnimationFrame(()=>document.querySelectorAll(".meter i").forEach(m=>m.style.width=m.dataset.w+"%"));
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+function closeModal(){$("modal").classList.remove("open");pending=null}
+
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;active=b.dataset.c;renderTabs();render()});
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest(".vote"); if(!b||b.disabled) return;
+  pending=b.dataset.id; const c=cands.find(x=>x.id===pending);
+  $("mp").textContent=`ستصوّت لـ «${c.name}». أدخل بريدك الإلكتروني لضمان صوت واحد لكل شخص. لا نحفظ البريد نفسه، بل بصمة مشفّرة منه فقط.`;
+  $("email").value=ls.get("email",""); $("err").textContent="";
+  $("modal").classList.add("open"); $("email").focus();
+});
+$("cancel").onclick=closeModal;
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+$("confirm").onclick=async()=>{
+  const email=$("email").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$("err").textContent="أدخل بريداً إلكترونياً صحيحاً.";return}
+  const btn=$("confirm"); btn.disabled=true; btn.textContent="جارٍ التسجيل...";
+  let res="fail";
+  try{
+    const r=await fetch("/api/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({candidateId:pending,email,deviceId})});
+    res = r.status===409?"dup":r.status===403?"ended":r.ok?"ok":"fail";
+  }catch(e){}
+  btn.disabled=false; btn.textContent="تأكيد صوتي";
+  if(res==="dup"){$("err").textContent="سبق أن صوّتّ في هذه الفئة من هذا البريد أو هذا الجهاز.";return}
+  if(res==="ended"){$("err").textContent="انتهى وقت التصويت.";return}
+  if(res!=="ok"){$("err").textContent="تعذّر تسجيل الصوت. حاول مرة أخرى.";return}
+  ls.set("email",email); mine[active]=pending; ls.set("my_votes3",mine);
+  const c=cands.find(x=>x.id===pending); if(c) c.total++;   // تحديث فوري، والأرقام الدقيقة تصل خلال لحظات
+  closeModal(); render(); toast("تم تسجيل صوتك. شكراً لمشاركتك");
+};
+function tick(){
+  const s=endDate?Math.max(0,Math.floor((endDate-Date.now())/1000)):0,p=n=>String(n).padStart(2,"0");
+  $("d").textContent=p(Math.floor(s/86400));$("h").textContent=p(Math.floor(s%86400/3600));
+  $("m").textContent=p(Math.floor(s%3600/60));$("s").textContent=p(s%60);
+}
+tick(); setInterval(tick,1000);
+load().then(()=>{renderTabs();render();tick()});
+setInterval(()=>load().then(()=>{if(!failed){renderTabs();render()}}),45000);
+</script>
+</body>
+</html>

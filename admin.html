@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الإدارة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0612;--panel:#3a0c1c;--line:#5a2336;--ink:#f8efde;--mute:#c7a9a6;--maroon:#8a1538;--gold:#d9b26f;--gold2:#f6e3b4;--ok:#3ddc97;--bad:#ff7a86}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Cairo",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.gold{color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin:24px 0}
+.panel h2{font-size:1.25rem;font-weight:800;margin-bottom:14px}
+.login{max-width:400px;margin:12vh auto}
+label{display:block;font-size:.88rem;color:var(--mute);margin:10px 0 4px}
+input,select{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+input[type=password]{direction:ltr;text-align:left}
+.btn{border:0;border-radius:12px;padding:11px 22px;font-weight:800;cursor:pointer;background:linear-gradient(120deg,var(--gold2),var(--gold));color:#3a0c1c;margin-top:14px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600;margin:0;padding:7px 16px}
+.btn:disabled{opacity:.6;cursor:wait}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row2{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:5px 6px 5px 14px}
+.chip button,.lnk{background:transparent;border:0;color:var(--bad);cursor:pointer;font-weight:700}
+.lnk.g{color:var(--gold)}
+.prev{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin-top:8px;border:2px solid var(--gold)}
+.list{display:grid;gap:10px;margin-top:6px}
+.item{display:flex;align-items:center;gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.item img,.item .ph{width:50px;height:50px;border-radius:50%;object-fit:cover;background:var(--line);display:grid;place-items:center;font-weight:800;flex:none}
+.item .info{flex:1;min-width:0}
+.item small{color:var(--mute)}
+.votes{font-weight:900;color:var(--gold)}
+.msg{min-height:1.5em;font-size:.9rem;margin-top:10px}
+.msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+.hidden{display:none}
+h3.cat{margin:18px 0 6px;font-size:1.05rem}
+</style>
+</head>
+<body>
+<section class="login panel" id="login">
+  <h2>دخول الإدارة</h2>
+  <label for="pw">كلمة المرور</label><input id="pw" type="password" autocomplete="current-password">
+  <button class="btn" id="loginBtn">دخول</button>
+  <div class="msg err" id="loginMsg" role="alert"></div>
+</section>
+
+<div id="app" class="hidden">
+  <header><div class="wrap"><b>لوحة الإدارة <span class="gold">· جوائز الصنّاع</span></b><button class="btn ghost" id="logout">خروج</button></div></header>
+  <main class="wrap">
+    <section class="panel">
+      <h2>موعد انتهاء التصويت</h2>
+      <div class="row2"><div><input id="end" type="datetime-local" aria-label="موعد الانتهاء"></div><div><button class="btn" style="margin:0" id="saveEnd">حفظ الموعد</button></div></div>
+    </section>
+
+    <section class="panel">
+      <h2>الفئات</h2>
+      <div class="row2"><div><label for="catName">اسم فئة جديدة</label><input id="catName" placeholder="مثال: أفضل صانع محتوى"></div><div style="align-self:end"><button class="btn" style="margin:0" id="addCat">إضافة فئة</button></div></div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <section class="panel">
+      <h2>إضافة شخص</h2>
+      <div class="row2">
+        <div><label for="cSel">الفئة</label><select id="cSel"></select></div>
+        <div><label for="pName">الاسم</label><input id="pName"></div>
+        <div><label for="pTag">وصف قصير (التخصص)</label><input id="pTag" placeholder="مثال: ألعاب"></div>
+        <div><label for="pFile">اختر صورة من جهازك</label><input id="pFile" type="file" accept="image/*"><img class="prev hidden" id="prev" alt="معاينة"></div>
+      </div>
+      <button class="btn" id="addP">إضافة الشخص</button>
+      <div class="msg" id="msg" role="status"></div>
+    </section>
+
+    <section class="panel"><h2>المرشحون والنتائج</h2><div id="all"></div></section>
+  </main>
+</div>
+<input type="file" accept="image/*" id="swap" class="hidden">
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let token=null, cats=[], cands=[], photo="", swapId=null;
+try{ token=sessionStorage.getItem("adm"); }catch(e){}
+
+async function api(method, path, body){
+  const r = await fetch("/api/admin/"+path,{method,headers:{"content-type":"application/json",authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){ logout(); throw new Error("انتهت الجلسة. سجّل الدخول من جديد."); }
+  if(!r.ok) throw new Error("تعذّر تنفيذ العملية");
+}
+const say=(t,c)=>{const m=$("msg");m.textContent=t;m.className="msg "+(c||"")};
+function logout(){token=null;try{sessionStorage.removeItem("adm")}catch(e){}$("app").classList.add("hidden");$("login").classList.remove("hidden")}
+
+$("loginBtn").onclick=async()=>{
+  const b=$("loginBtn"); b.disabled=true; $("loginMsg").textContent="";
+  try{
+    const r=await fetch("/api/admin/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("pw").value})});
+    const d=await r.json(); if(!r.ok) throw 0;
+    token=d.token; try{sessionStorage.setItem("adm",token)}catch(e){}
+    $("pw").value=""; start();
+  }catch(e){ $("loginMsg").textContent="كلمة المرور غير صحيحة."; }
+  b.disabled=false;
+};
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+$("logout").onclick=logout;
+
+async function refresh(){
+  const d = await (await fetch("/api/data?t="+Date.now())).json();
+  cats=d.categories; cands=d.candidates;
+  if(d.endDate){ const x=new Date(d.endDate); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); $("end").value=x.toISOString().slice(0,16); }
+  $("chips").innerHTML = cats.map(c=>`<span class="chip">${esc(c.name)}<button data-dc="${c.id}" aria-label="حذف ${esc(c.name)}">✕</button></span>`).join("")||`<span class="msg">لا توجد فئات بعد.</span>`;
+  const keep=$("cSel").value;
+  $("cSel").innerHTML=cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(""); if(keep) $("cSel").value=keep;
+  $("all").innerHTML=cats.map(c=>{
+    const l=cands.filter(x=>x.catId===c.id).sort((a,b)=>b.total-a.total);
+    return `<h3 class="cat">${esc(c.name)}</h3><div class="list">`+(l.map(p=>`<div class="item">
+      ${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<div class="ph">${esc(p.name[0]||"?")}</div>`}
+      <div class="info"><b>${esc(p.name)}</b><br><small>${esc(p.tag||"")}</small></div>
+      <span class="votes">${p.total.toLocaleString("ar-EG")} صوت</span>
+      <button class="lnk g" data-sp="${p.id}">${p.photo?"تغيير الصورة":"إضافة صورة"}</button>
+      <button class="lnk" data-dp="${p.id}" aria-label="حذف ${esc(p.name)}">حذف</button></div>`).join("")||`<small>لا يوجد مرشحون.</small>`)+`</div>`;
+  }).join("");
+}
+function start(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); refresh().catch(()=>{}); }
+
+// قص الصورة مربعة وتصغيرها قبل الرفع
+function toSquare(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(); img.onload=()=>{
+      const s=360,c=document.createElement("canvas");c.width=c.height=s;
+      const m=Math.min(img.width,img.height);
+      c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);
+      URL.revokeObjectURL(img.src); res(c.toDataURL("image/jpeg",.85));
+    }; img.onerror=rej; img.src=URL.createObjectURL(file);
+  });
+}
+$("pFile").onchange=async e=>{
+  const f=e.target.files[0]; if(!f){photo="";$("prev").classList.add("hidden");return}
+  photo=await toSquare(f); $("prev").src=photo; $("prev").classList.remove("hidden");
+};
+$("swap").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f||!swapId) return;
+  try{ await api("PUT","candidate/"+swapId+"/photo",{photo:await toSquare(f)}); say("تم تحديث الصورة.","ok"); await refresh(); }catch(err){ say(err.message,"err"); }
+};
+$("saveEnd").onclick=async()=>{
+  try{ await api("PUT","settings",{endDate:$("end").value?new Date($("end").value).toISOString():null}); say("تم حفظ الموعد.","ok"); }catch(e){ say(e.message,"err"); }
+};
+$("addCat").onclick=async()=>{
+  const n=$("catName").value.trim(); if(!n) return;
+  try{ await api("POST","category",{name:n}); $("catName").value=""; await refresh(); }catch(e){ say(e.message,"err"); }
+};
+$("addP").onclick=async()=>{
+  const name=$("pName").value.trim(), catId=$("cSel").value;
+  if(!catId){say("أضف فئة أولاً.","err");return}
+  if(!name){say("اكتب اسم الشخص.","err");return}
+  const b=$("addP"); b.disabled=true;
+  try{
+    await api("POST","candidate",{catId,name,tag:$("pTag").value.trim(),photo});
+    $("pName").value="";$("pTag").value="";$("pFile").value="";photo="";$("prev").classList.add("hidden");
+    say("تمت إضافة «"+name+"».","ok"); await refresh();
+  }catch(e){ say(e.message,"err"); }
+  b.disabled=false;
+};
+document.addEventListener("click",async e=>{
+  const dc=e.target.closest("[data-dc]"), dp=e.target.closest("[data-dp]"), sp=e.target.closest("[data-sp]");
+  try{
+    if(sp){ swapId=sp.dataset.sp; $("swap").click(); }
+    if(dc&&confirm("حذف الفئة سيحذف كل مرشحيها. متابعة؟")){ await api("DELETE","category/"+dc.dataset.dc); await refresh(); }
+    if(dp&&confirm("حذف هذا الشخص؟")){ await api("DELETE","candidate/"+dp.dataset.dp); await refresh(); }
+  }catch(err){ say(err.message,"err"); }
+});
+if(token) start();
+</script>
+</body>
+</html>
